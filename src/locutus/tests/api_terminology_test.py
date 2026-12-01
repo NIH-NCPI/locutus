@@ -99,9 +99,13 @@ def test_terminology_rename(client):
         assert term is not None
         assert term.codes[1].dereference().display == "second code"
         assert term.codes[1].dereference().description == "second desc"
-
-        term.delete(hard_delete=True)
     finally:
+        # In finally, not the test body: a failure partway through would
+        # otherwise leave "ontology-two" behind, owned by a since-deleted
+        # user, and every later run's create would 403.
+        leftover = Terminology.get("ontology-two")
+        if leftover is not None:
+            leftover.delete(hard_delete=True)
         test_owner.cleanup()
 
 
@@ -195,11 +199,13 @@ def test_terminology_put(client):
         assert len(term["codes"]) == 2
         assert term["codes"][0]["code"] == "C1"
         assert term["codes"][1]["display"] == "Code Two"
-
-        term = Terminology.get(term_id)
-        assert term is not None
-        term.delete(hard_delete=True)
     finally:
+        # In finally, not the test body: a failure partway through would
+        # otherwise leave "ontology-three" behind, owned by a since-deleted
+        # user, and every later run's create would 403.
+        leftover = Terminology.get("ontology-three")
+        if leftover is not None:
+            leftover.delete(hard_delete=True)
         test_owner.cleanup()
 
 
@@ -278,11 +284,13 @@ def test_terminology_add_and_delete_code(client):
         coding = Coding.get(new_coding_id)
         assert isinstance(coding, Coding)
         coding.delete()
-
-        term = Terminology.get(term_id)
-        assert term is not None
-        term.delete(hard_delete=True)
     finally:
+        # In finally, not the test body: a failure partway through would
+        # otherwise leave "ontology-three" behind, owned by a since-deleted
+        # user, and every later run's create would 403.
+        leftover = Terminology.get("ontology-three")
+        if leftover is not None:
+            leftover.delete(hard_delete=True)
         test_owner.cleanup()
 
 
