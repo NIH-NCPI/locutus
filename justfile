@@ -42,8 +42,8 @@ mongosh: mongo
   docker exec -it {{mongo_container}} mongosh
 
 # Run the unit tests against the local MongoDB container
-test: mongo
-    LOCUTUS_DB_TYPE=mongodb MONGO_URI={{mongo_uri}} uv run pytest
+test *args: mongo
+    LOCUTUS_DB_TYPE=mongodb MONGO_URI={{mongo_uri}} uv run pytest {{args}}
 
 # Run the unit tests with coverage and write a markdown report to docs/coverage.md (gitignored)
 test-coverage: mongo
