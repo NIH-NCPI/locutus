@@ -1,4 +1,5 @@
 from locutus import get_code_index
+from locutus.model.user import User
 from locutus.sessions import SessionManager
 
 default_headers = [
@@ -27,7 +28,12 @@ def get_editor(body, editor):
     if body and "editor" in body:
         editor = body["editor"]
         del body["editor"]
-    return SessionManager.create_user_id(editor=editor)
+    user_id = SessionManager.create_user_id(editor=editor)
+    if user_id:
+        user = User.get(user_id)
+        if user:
+            return user.email
+    return user_id
 
 
 def generate_paired_string(thing_one, thing_two):
