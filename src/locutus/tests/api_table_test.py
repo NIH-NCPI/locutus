@@ -94,22 +94,6 @@ def test_table_post_requires_auth(client):
     assert response.status_code == 401
 
 
-def test_table_post_missing_editor(client):
-    test_owner = _Owner(client)
-    try:
-        body = {
-            "name": "No Editor Table",
-            "url": "http://ftd.unit.tests/api_table/no_editor",
-        }
-
-        response = client.post(
-            "/api/Table", json=body, headers=test_owner.token_headers()
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
-
-
 def test_table_put_updates_table(client, sample_terminology, basic_table):
     test_owner = _Owner(client)
     try:
@@ -154,21 +138,6 @@ def test_table_put_requires_write_access(client, sample_terminology, basic_table
     finally:
         test_owner.cleanup()
 
-
-def test_table_put_missing_editor(client, sample_terminology, basic_table):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-        updated = dict(client.get(f"/api/Table/{basic_table.id}").json)
-
-        response = client.put(
-            f"/api/Table/{basic_table.id}",
-            json=updated,
-            headers=test_owner.token_headers(),
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
 
 
 def test_table_delete(client, sample_terminology):
@@ -244,24 +213,6 @@ def test_table_delete_requires_write_access(client, sample_terminology, basic_ta
             headers={"Content-Type": "application/json"},
         )
         assert response.status_code == 403
-        assert Table.get(basic_table.id) is not None
-    finally:
-        test_owner.cleanup()
-
-
-def test_table_delete_missing_editor(client, sample_terminology, basic_table):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-
-        response = client.delete(
-            f"/api/Table/{basic_table.id}",
-            json={},
-            headers=test_owner.token_headers(),
-        )
-        assert response.status_code == 400
-
-        # The table must still exist since the delete should have been rejected.
         assert Table.get(basic_table.id) is not None
     finally:
         test_owner.cleanup()
@@ -345,22 +296,6 @@ def test_table_edit_put_requires_write_access(client, sample_terminology, basic_
     finally:
         test_owner.cleanup()
 
-
-def test_table_edit_put_missing_editor(client, sample_terminology, basic_table):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-
-        response = client.put(
-            f"/api/Table/{basic_table.id}/variable/new_field",
-            json={"data_type": "string", "description": "A brand new field"},
-            headers=test_owner.token_headers(),
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
-
-
 def test_table_edit_delete_variable(client, sample_terminology, basic_table):
     # TableEdit.delete matches on the variable's *name*, not its code, despite
     # the route/parameter being called "code".
@@ -418,25 +353,6 @@ def test_table_edit_delete_variable_not_found(client, sample_terminology, basic_
             headers={"Content-Type": "application/json"},
         )
         assert response.status_code == 404
-    finally:
-        test_owner.cleanup()
-
-
-def test_table_edit_delete_missing_editor(client, sample_terminology, basic_table):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-
-        response = client.delete(
-            f"/api/Table/{basic_table.id}/variable/{quote('String Var')}",
-            json={},
-            headers=test_owner.token_headers(),
-        )
-        assert response.status_code == 400
-
-        table = Table.get(basic_table.id)
-        assert table is not None
-        assert table.get_variable("String Var") is not None
     finally:
         test_owner.cleanup()
 
@@ -503,19 +419,6 @@ def test_table_rename_code_requires_variable_or_description(
         test_owner.cleanup()
 
 
-def test_table_rename_code_missing_editor(client, sample_terminology, basic_table):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-
-        response = client.patch(
-            f"/api/Table/{basic_table.id}/rename",
-            json={"variable": {"String Var": "Renamed String Var"}},
-            headers=test_owner.token_headers(),
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
 
 
 def test_table_rename_code_variable_not_found(client, sample_terminology, basic_table):

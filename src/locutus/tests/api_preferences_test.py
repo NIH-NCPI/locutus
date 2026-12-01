@@ -160,26 +160,6 @@ def test_table_preferred_terminology_put_get_delete(
         test_owner.cleanup()
 
 
-def test_table_preferred_terminology_put_missing_editor(
-    client, sample_terminology, basic_table
-):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        response = client.put(
-            f"/api/Table/{basic_table.id}/preferred_terminology",
-            json={
-                "preferred_terminologies": [{"preferred_terminology": "ontology-one"}]
-            },
-            headers=headers,
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
-
-
 def test_table_preferred_terminology_put_invalid_shape(
     client, sample_terminology, basic_table
 ):

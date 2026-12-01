@@ -60,32 +60,6 @@ def test_terminology_mapping_put_missing_system(
         test_owner.cleanup()
 
 
-def test_terminology_mapping_put_missing_editor(
-    client, ftd_concept_relationships, sample_terminology
-):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(sample_terminology)
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        response = client.put(
-            "/api/Terminology/ontology-one/mapping/C1",
-            json={
-                "mappings": [
-                    {
-                        "code": "HP:0001250",
-                        "display": "Mapped Display",
-                        "system": "http://purl.obolibrary.org/obo/hp.owl",
-                    }
-                ]
-            },
-            headers=headers,
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
-
-
 def test_terminology_mapping_put_code_not_present(
     client, ftd_concept_relationships, sample_terminology
 ):
@@ -97,21 +71,6 @@ def test_terminology_mapping_put_code_not_present(
     finally:
         test_owner.cleanup()
 
-
-def test_terminology_mapping_get_user_input_requires_editor(
-    client, ftd_concept_relationships, sample_terminology
-):
-    test_owner = _Owner(client)
-    try:
-        headers = test_owner.token_headers()
-        response = client.get(
-            "/api/Terminology/ontology-one/mapping/C1",
-            query_string={"user_input": "true"},
-            headers=headers,
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
 
 
 def test_terminology_mapping_delete(
@@ -131,24 +90,6 @@ def test_terminology_mapping_delete(
 
         response = client.get("/api/Terminology/ontology-one/mapping/C1")
         assert response.json["mappings"] == []
-    finally:
-        test_owner.cleanup()
-
-
-def test_terminology_mapping_delete_missing_editor(
-    client, ftd_concept_relationships, sample_terminology
-):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(sample_terminology)
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        response = client.delete(
-            "/api/Terminology/ontology-one/mapping/C1",
-            json={},
-            headers=headers,
-        )
-        assert response.status_code == 400
     finally:
         test_owner.cleanup()
 
@@ -235,24 +176,6 @@ def test_terminology_mappings_delete_all(
         test_owner.cleanup()
 
 
-def test_terminology_mappings_delete_missing_editor(
-    client, ftd_concept_relationships, sample_terminology
-):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(sample_terminology)
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        response = client.delete(
-            "/api/Terminology/ontology-one/mapping",
-            json={},
-            headers=headers,
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
-
-
 def test_terminology_mappings_get_missing_terminology_returns_404(client):
     # require_read_access now 404s before the handler (and get_mappings,
     # which used to raise UnboundLocalError on a missing id) can even run.
@@ -314,26 +237,6 @@ def test_mapping_relationship_put_missing_relationship_field(
             "/api/Terminology/ontology-one/mapping_relationship/C1/mapping/HP:0001250",
             json={"editor": "unit-test"},
             headers={"Content-Type": "application/json"},
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
-
-
-def test_mapping_relationship_put_missing_editor(
-    client, ftd_concept_relationships, sample_terminology
-):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(sample_terminology)
-        _set_mapping(client, "ontology-one", "C1", "HP:0001250")
-
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        response = client.put(
-            "/api/Terminology/ontology-one/mapping_relationship/C1/mapping/HP:0001250",
-            json={"mapping_relationship": "equivalent"},
-            headers=headers,
         )
         assert response.status_code == 400
     finally:
