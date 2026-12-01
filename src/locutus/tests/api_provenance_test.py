@@ -45,6 +45,7 @@ def test_table_var_provenance_get_specific_code(
         test_owner.cleanup()
 
 
+
 def test_table_provenance_get_missing_table_returns_404(client):
     # require_read_access now 404s before the handler (which never itself
     # checked for None) can even run.
