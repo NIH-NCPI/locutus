@@ -5,7 +5,7 @@ Confirm get_editor returns expected response (email address) from session.
 import pytest
 
 from locutus.api import get_editor
-
+from flask import g, has_request_context
 from . import _Owner, client
 
 
@@ -16,41 +16,18 @@ def example_body():
         "mappings": [
             {
                 "code": "data",
-                "display": f"Mapped Display display",
+                "display": "Mapped Display display",
                 "system": "http://purl.obolibrary.org/obo/hp.owl",
             }
         ],
     }
 
-# The editor used to be how we tracked who to attribute these
-# comments, mappings. We can keep the same function, but simply
-# use the logged in user's email
-def test_get_editor_valid_session_with_editor(client, example_body):
-    test_owner = _Owner(client)
+def test_get_editor_ignores_body_editor(client, example_body):
+    with client.application.test_request_context():
+        g.current_user = {"user_id": "u1", "email": "me@example.com",
+                          "institutionIds": [], "role": "user"}
+        assert get_editor(example_body, "ignored@email.com") == "me@example.com"
+        assert "editor" not in example_body
 
-    with client.session_transaction() as sess:
-        try:
-            editor = get_editor(example_body, "ignored@email.com")
-            assert editor == test_owner.user.email
-        finally:
-            test_owner.cleanup()
-
-def test_get_editor_valid_session_without_editor(client, example_body):
-    test_owner = _Owner(client)
-
-    with client.session_transaction() as sess:
-
-        try:
-            editor = get_editor(example_body, editor=None)
-            assert editor == test_owner.user.email
-        finally:
-            test_owner.cleanup()
-
-
-def test_get_editor_invalid_session_with_editor(example_body):
-    editor = get_editor(example_body, "ignored@email.com")
-    assert editor is None
-
-def test_get_editor_invalid_session_without_editor(example_body):
-    editor = get_editor(example_body, editor=None)
-    assert editor is None
+def test_get_editor_outside_request_uses_passed_editor(example_body):
+    assert get_editor(example_body, "explicit@example.com") == "explicit@example.com"
