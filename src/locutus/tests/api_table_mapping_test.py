@@ -113,47 +113,6 @@ def test_table_mapping_put_rejects_unrecognized_codes(
         test_owner.cleanup()
 
 
-def test_table_mapping_put_missing_editor(client, sample_terminology, basic_table):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        response = client.put(
-            f"/api/Table/{basic_table.id}/mapping/string_var",
-            json={
-                "mappings": [
-                    {
-                        "code": "HP:0001250",
-                        "display": "Mapped Display",
-                        "system": "http://purl.obolibrary.org/obo/hp.owl",
-                    }
-                ]
-            },
-            headers=headers,
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
-
-
-def test_table_mapping_get_user_input_requires_editor(
-    client, sample_terminology, basic_table
-):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-        headers = test_owner.token_headers()
-        response = client.get(
-            f"/api/Table/{basic_table.id}/mapping/string_var",
-            query_string={"user_input": "true"},
-            headers=headers,
-        )
-        assert response.status_code == 400
-    finally:
-        test_owner.cleanup()
-
-
 def test_table_mapping_delete(client, sample_terminology, basic_table):
     test_owner = _Owner(client)
     try:
@@ -169,22 +128,6 @@ def test_table_mapping_delete(client, sample_terminology, basic_table):
 
         response = client.get(f"/api/Table/{basic_table.id}/mapping/string_var")
         assert response.json["mappings"] == []
-    finally:
-        test_owner.cleanup()
-
-
-def test_table_mapping_delete_missing_editor(client, sample_terminology, basic_table):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        response = client.delete(
-            f"/api/Table/{basic_table.id}/mapping/string_var",
-            json={},
-            headers=headers,
-        )
-        assert response.status_code == 400
     finally:
         test_owner.cleanup()
 
@@ -235,22 +178,6 @@ def test_table_mappings_delete_all(client, sample_terminology, basic_table):
         response = client.get(f"/api/Table/{basic_table.id}/mapping")
         for entry in response.json["codes"]:
             assert entry["mappings"] == []
-    finally:
-        test_owner.cleanup()
-
-
-def test_table_mappings_delete_missing_editor(client, sample_terminology, basic_table):
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        response = client.delete(
-            f"/api/Table/{basic_table.id}/mapping",
-            json={},
-            headers=headers,
-        )
-        assert response.status_code == 400
     finally:
         test_owner.cleanup()
 

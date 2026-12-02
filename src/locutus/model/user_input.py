@@ -340,9 +340,10 @@ class MappingConversation(Simple, UserInput):
 
         """
         try:
-            user_id = SessionManager.create_user_id(editor=editor)
+            user_id = get_editor(note, editor=editor)
 
         except ValueError as e:
+            user_id = f"invalid session-{editor}"
             print(f"Error: {e}")
 
         if type(note) is dict:
@@ -464,8 +465,9 @@ class MappingVote(Simple, UserInput):
             vote (str): The vote value (e.g., 'up' or 'down').
         """
         try:
-            user_id = SessionManager.create_user_id(editor=editor)
+            user_id = get_editor(user_input, editor=editor)
         except ValueError as e:
+            user_id = f"Invalid Session-{editor}"
             print(f"Error: {e}")
 
         if timestamp is not None:

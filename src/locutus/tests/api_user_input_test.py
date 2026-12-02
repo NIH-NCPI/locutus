@@ -70,13 +70,13 @@ def test_terminology_user_input_put_vote_and_get(client, sample_terminology):
             headers=headers,
         )
         assert response.status_code == 200
-        assert response.json["mapping_votes"]["unit-test"]["vote"] == "up"
+        assert response.json["mapping_votes"]["test-owner@example.com"]["vote"] == "up"
 
         response = client.get(
             f"/api/Terminology/{sample_terminology.id}/user_input/C1/mapping/M1/mapping_votes",
             headers=headers,
         )
-        assert response.json["mapping_votes"]["unit-test"]["vote"] == "up"
+        assert response.json["mapping_votes"]["test-owner@example.com"]["vote"] == "up"
 
         _cleanup_vote(sample_terminology.id, "C1", "M1")
     finally:
@@ -200,25 +200,6 @@ def test_terminology_delete_with_single_vote_and_conversation(client):
         test_owner.cleanup()
 
 
-def test_terminology_user_input_put_missing_editor_raises(client, sample_terminology):
-    # Documents current behavior: TerminologyUserInput.put raises
-    # LackingUserID before the try/except block that would otherwise turn it
-    # into a clean 400, so it propagates as an unhandled exception instead.
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(sample_terminology)
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        with pytest.raises(Exception, match="requires an editor or session"):
-            client.put(
-                f"/api/Terminology/{sample_terminology.id}/user_input/C1/mapping/M1/mapping_votes",
-                json={"vote": "up"},
-                headers=headers,
-            )
-    finally:
-        test_owner.cleanup()
-
-
 def test_terminology_user_input_put_code_not_present(client, sample_terminology):
     test_owner = _Owner(client)
     try:
@@ -279,7 +260,9 @@ def test_table_user_input_put_vote_and_get(client, sample_terminology, basic_tab
             headers=headers,
         )
         assert response.status_code == 200
-        assert response.json["mapping_votes"]["unit-test"]["vote"] == "down"
+        assert (
+            response.json["mapping_votes"]["test-owner@example.com"]["vote"] == "down"
+        )
 
         table = basic_table
         terminology_id = table.terminology.reference_id()
@@ -299,26 +282,6 @@ def test_table_user_input_requires_write_access(
             headers={"Content-Type": "application/json"},
         )
         assert response.status_code == 403
-    finally:
-        test_owner.cleanup()
-
-
-def test_table_user_input_put_missing_editor_raises(
-    client, sample_terminology, basic_table
-):
-    # Same shape as the Terminology-level bug: the LackingUserID raise sits
-    # before any try/except, so it isn't turned into a clean 400.
-    test_owner = _Owner(client)
-    try:
-        test_owner.own(basic_table)
-        headers = test_owner.token_headers()
-        headers["Content-Type"] = "application/json"
-        with pytest.raises(Exception, match="requires an editor or session"):
-            client.put(
-                f"/api/Table/{basic_table.id}/user_input/string_var/mapping/M1/mapping_votes",
-                json={"vote": "down"},
-                headers=headers,
-            )
     finally:
         test_owner.cleanup()
 

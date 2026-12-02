@@ -1,5 +1,8 @@
+# from locutus.sessions import SessionManager
+from flask import g, has_request_context
+
 from locutus import get_code_index
-from locutus.sessions import SessionManager
+from locutus.model.user import User
 
 default_headers = [
     ("Content-Type", "application/fhir+json"),
@@ -25,9 +28,18 @@ def delete_collection(collection, batch_size=100):
 
 def get_editor(body, editor):
     if body and "editor" in body:
-        editor = body["editor"]
         del body["editor"]
-    return SessionManager.create_user_id(editor=editor)
+
+    if not has_request_context():
+        return editor
+    user = g.get("current_user")
+    if user:
+        if "email" in user:
+            return user["email"]
+        else:
+            user = User.get(user["user_id"])
+            if user:
+                return user.email
 
 
 def generate_paired_string(thing_one, thing_two):

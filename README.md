@@ -4,17 +4,26 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue.svg)](pyproject.toml)
 
-Locutus is the backend for a web-based terminology mapping tool. It gives researchers a collaborative environment to harmonize dataset terms — the column values in a data dictionary — against public ontologies such as MeSH and HPO, so that datasets from different studies can be compared and combined using shared vocabulary.
+Locutus is the backend for a web-based terminology mapping tool. It gives
+researchers a collaborative environment to harmonize dataset terms — the column
+values in a data dictionary — against public ontologies such as MeSH and HPO, so
+that datasets from different studies can be compared and combined using shared
+vocabulary.
 
-It's a REST API (Flask + MongoDB) that manages terminologies, tables/data dictionaries, code mappings, provenance history, and per-user voting/discussion on proposed mappings. It's the API layer for the companion frontend, [Map Dragon](https://github.com/NIH-NCPI/map-dragon).
+It's a REST API (Flask + MongoDB) that manages terminologies, tables/data
+dictionaries, code mappings, provenance history, and per-user voting/discussion
+on proposed mappings. It's the API layer for the companion frontend,
+[Map Dragon](https://github.com/NIH-NCPI/map-dragon).
 
 ## Architecture
 
 - **Flask** app exposing a resource-oriented REST API (`flask-restful`)
 - **MongoDB** for storage
-- Session-based auth for interactive editing, with editor/service-account fallback for scripted access
+- Session-based auth for interactive editing, with editor/service-account
+  fallback for scripted access
 - Provenance tracking on every change to a terminology, table, or mapping
-- Deployed as a container (see `Dockerfile` / `cloudbuild.yaml`) to Google Cloud Run
+- Deployed as a container (see `Dockerfile` / `cloudbuild.yaml`) to Google Cloud
+  Run
 
 ## Getting started
 
@@ -34,13 +43,15 @@ Requires Python 3.13+ and a running MongoDB instance.
 pip install ".[dev]"
 ```
 
-For a cloud deployment, install with the `cloud` extra instead (adds structured JSON logging):
+For a cloud deployment, install with the `cloud` extra instead (adds structured
+JSON logging):
 
 ```bash
 pip install ".[cloud]"
 ```
 
-By default the log level is `WARNING`; set `LOCUTUS_LOGLEVEL` to any standard Python log level (`INFO`, `DEBUG`, etc.) to change it.
+By default the log level is `WARNING`; set `LOCUTUS_LOGLEVEL` to any standard
+Python log level (`INFO`, `DEBUG`, etc.) to change it.
 
 ## Running tests
 
@@ -61,6 +72,26 @@ Stop on the first failure:
 ```bash
 pytest -x src/locutus/tests/test_terminology.py
 ```
+
+### Just Test Recipe
+
+To simplify testing of all kinds, there are a number of just recipe's to
+facilitate the more common tasks.
+
+```shell
+just test
+```
+
+This will run the entire test suite, including standing up a mongodb docker
+image. You can optionally provide any arguments to the recipe that you would
+provide directly to pytest. So, to launch all tests from a given file, you would
+simply provide it as part of the just call:
+
+```shell
+just test src/locutus/tests/api_get_editor_test.py
+```
+
+Will run the 4 tests from the api_get_editor_test.py file.
 
 ## Writing tests
 
@@ -106,15 +137,14 @@ ones:
   `..._get_requires_admin` expecting `403` no longer applies once the endpoint
   uses `@require_auth`.
 - Test both sides of the rule, each in its own test named for what it checks.
-  For an endpoint any logged-in user may read, a `..._requires_auth` test
-  checks that a caller who isn't logged in gets `401`. A
-  `..._allows_any_user` test checks that a logged-in non-admin gets `200` and
-  the expected data.
+  For an endpoint any logged-in user may read, a `..._requires_auth` test checks
+  that a caller who isn't logged in gets `401`. A `..._allows_any_user` test
+  checks that a logged-in non-admin gets `200` and the expected data.
 - Keep the tests showing that the endpoint's write methods (`POST`, `PUT`,
   `DELETE`) still return `403` for a non-admin.
 
-For example, opening `GET /api/admin/institutions` to every logged-in user
-(in `api_admin_test.py`, which already has `_clear_institutions()`):
+For example, opening `GET /api/admin/institutions` to every logged-in user (in
+`api_admin_test.py`, which already has `_clear_institutions()`):
 
 ```python
 def test_admin_institutions_get_requires_auth(client):
@@ -145,7 +175,9 @@ with leftover data only show up in a full run.
 
 ## Linting & formatting
 
-The project lints and formats with [Ruff](https://docs.astral.sh/ruff/) and type-checks with [basedpyright](https://docs.basedpyright.com/), both left at their stock/default settings — no project-specific rule overrides.
+The project lints and formats with [Ruff](https://docs.astral.sh/ruff/) and
+type-checks with [basedpyright](https://docs.basedpyright.com/), both left at
+their stock/default settings — no project-specific rule overrides.
 
 ```bash
 pip install ".[dev]"
@@ -154,13 +186,24 @@ ruff format .
 basedpyright
 ```
 
-**Zed** users get this for free: Zed's built-in Python support already runs Ruff and basedpyright with their default settings, so no extra editor config is needed.
+**Zed** users get this for free: Zed's built-in Python support already runs Ruff
+and basedpyright with their default settings, so no extra editor config is
+needed.
 
-**VS Code** users: this repo ships `.vscode/settings.json` and `.vscode/extensions.json`, so opening the folder will prompt you to install the [Ruff](https://marketplace.visualstudio.com/items?itemName=charliermarsh.ruff) and [basedpyright](https://marketplace.visualstudio.com/items?itemName=detachhead.basedpyright) extensions, with format-on-save and Ruff's fixAll/organize-imports code actions already wired up. Pylance is disabled in favor of basedpyright to avoid two language servers fighting over the same diagnostics.
+**VS Code** users: this repo ships `.vscode/settings.json` and
+`.vscode/extensions.json`, so opening the folder will prompt you to install the
+[Ruff](https://marketplace.visualstudio.com/items?itemName=charliermarsh.ruff)
+and
+[basedpyright](https://marketplace.visualstudio.com/items?itemName=detachhead.basedpyright)
+extensions, with format-on-save and Ruff's fixAll/organize-imports code actions
+already wired up. Pylance is disabled in favor of basedpyright to avoid two
+language servers fighting over the same diagnostics.
 
 ## API Reference
 
-The full REST API reference — every resource, request/response payloads, and error behavior — lives in the [docs site](https://nih-ncpi.github.io/locutus/#/).
+The full REST API reference — every resource, request/response payloads, and
+error behavior — lives in the
+[docs site](https://nih-ncpi.github.io/locutus/#/).
 
 ## License
 
