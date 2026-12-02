@@ -40,7 +40,7 @@ def get_editor(body, editor):
             user = User.get(user['user_id'])
             if user:
                 return user.email
-    #return user_id
+
 
 
 def generate_paired_string(thing_one, thing_two):
