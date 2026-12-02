@@ -1,4 +1,4 @@
-#from locutus.sessions import SessionManager
+# from locutus.sessions import SessionManager
 from flask import g, has_request_context
 
 from locutus import get_code_index
@@ -34,13 +34,12 @@ def get_editor(body, editor):
         return editor
     user = g.get("current_user")
     if user:
-        if 'email' in user:
-            return user['email']
+        if "email" in user:
+            return user["email"]
         else:
-            user = User.get(user['user_id'])
+            user = User.get(user["user_id"])
             if user:
                 return user.email
-
 
 
 def generate_paired_string(thing_one, thing_two):

@@ -139,7 +139,6 @@ def test_table_put_requires_write_access(client, sample_terminology, basic_table
         test_owner.cleanup()
 
 
-
 def test_table_delete(client, sample_terminology):
     test_owner = _Owner(client)
     try:
@@ -296,6 +295,7 @@ def test_table_edit_put_requires_write_access(client, sample_terminology, basic_
     finally:
         test_owner.cleanup()
 
+
 def test_table_edit_delete_variable(client, sample_terminology, basic_table):
     # TableEdit.delete matches on the variable's *name*, not its code, despite
     # the route/parameter being called "code".
@@ -417,8 +417,6 @@ def test_table_rename_code_requires_variable_or_description(
         assert response.status_code == 400
     finally:
         test_owner.cleanup()
-
-
 
 
 def test_table_rename_code_variable_not_found(client, sample_terminology, basic_table):

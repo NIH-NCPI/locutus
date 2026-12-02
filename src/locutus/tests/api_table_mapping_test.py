@@ -113,7 +113,6 @@ def test_table_mapping_put_rejects_unrecognized_codes(
         test_owner.cleanup()
 
 
-
 def test_table_mapping_delete(client, sample_terminology, basic_table):
     test_owner = _Owner(client)
     try:

@@ -260,7 +260,9 @@ def test_table_user_input_put_vote_and_get(client, sample_terminology, basic_tab
             headers=headers,
         )
         assert response.status_code == 200
-        assert response.json["mapping_votes"]["test-owner@example.com"]["vote"] == "down"
+        assert (
+            response.json["mapping_votes"]["test-owner@example.com"]["vote"] == "down"
+        )
 
         table = basic_table
         terminology_id = table.terminology.reference_id()

@@ -72,7 +72,6 @@ def test_terminology_mapping_put_code_not_present(
         test_owner.cleanup()
 
 
-
 def test_terminology_mapping_delete(
     client, ftd_concept_relationships, sample_terminology
 ):
