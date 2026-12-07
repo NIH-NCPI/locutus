@@ -143,19 +143,23 @@ Every Table/Study/Terminology/DataDictionary now carries `owner_id` and
 the frontend never needs to (and can't) set these itself; any `owner_id`/
 `access` sent in a POST/PUT body is ignored and overwritten server-side.
 
-A resource's `visibility` determines who besides the owner can see/edit it:
-- **Institution** -- shared with the owner's institution, at "editor" or
-  "viewer" per user.
-- **Restricted** -- shared with specific users, at "editor" or "viewer".
-- **Registered** (the default) -- any logged-in user can view; only the
-  owner can edit -- **except** a resource with no owner at all (anything
-  that predates this work and has never been touched since) is editable by
-  any user who belongs to at least one institution, not just the owner.
-  There's no way to know which institution a resource like that "belongs"
-  to, so any real institution member gets editor rather than the resource
-  being locked forever. A logged-in user who isn't a member of any
-  institution still only gets view access to these, same as any other
-  Registered resource.
+On create, every institution the creator belongs to is granted "editor".
+That grant applies at every visibility except Restricted, so **anyone in
+one of the creator's institutions can edit what they create** -- studies,
+tables, and the terminologies (including enum terminologies) that come
+with them. Everyone else gets what the resource's `visibility` allows:
+
+- **Registered** (the default) -- any logged-in user can view. Editing
+  needs the owner, an institution or user grant, or the legacy rule: a
+  resource with no owner at all (anything that predates this work and has
+  never been touched since) is editable by any user who belongs to at
+  least one institution. There's no way to know which institution a
+  resource like that "belongs" to, so any real institution member gets
+  editor rather than the resource being locked forever.
+- **Institution** -- only members of an institution with a grant can view
+  or edit, at the role ("editor" or "viewer") granted to that institution.
+- **Restricted** -- shared with specific users only, at "editor" or
+  "viewer"; institution grants don't apply.
 - **Public** -- not yet enforced; currently behaves like Registered.
 
 ### List endpoints are now filtered, not global

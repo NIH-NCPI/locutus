@@ -427,6 +427,47 @@ def test_admin_allowlist_delete_revokes_provisioned_member(client):
         admin.cleanup()
 
 
+def test_admin_allowlist_post_adds_institution_to_existing_user(client):
+    """The mirror of the delete test above: institutions are otherwise only
+    assigned at first login, so adding someone who already has an account
+    must update their institutionIds (what get_permission() consults) and
+    the institution's memberIds."""
+    admin = _Owner(client, email="admin@example.com", role=User.Role.Admin)
+    _clear_institutions()
+    member = User(email="member@vumc.org", institution_ids=[]).save()
+    try:
+        institution = Institution(name="VUMC", allowed_emails=[]).save()
+        assert institution.id is not None
+        assert member.id is not None
+
+        response = client.post(
+            f"/api/admin/institutions/{institution.id}/allowlist",
+            json={"emails": ["member@vumc.org"]},
+        )
+        assert response.status_code == 200
+
+        fetched_member = User.get(member.id)
+        assert fetched_member is not None
+        assert fetched_member.institution_ids == [institution.id]
+
+        fetched_inst = Institution.get(institution.id)
+        assert fetched_inst is not None
+        assert fetched_inst.member_ids == [member.id]
+
+        # Adding again doesn't duplicate anything.
+        client.post(
+            f"/api/admin/institutions/{institution.id}/allowlist",
+            json={"emails": ["member@vumc.org"]},
+        )
+        fetched_member = User.get(member.id)
+        assert fetched_member is not None
+        assert fetched_member.institution_ids == [institution.id]
+    finally:
+        _clear_institutions()
+        member.delete()
+        admin.cleanup()
+
+
 def test_admin_allowlist_delete_not_present_returns_404(client):
     admin = _Owner(client, email="admin@example.com", role=User.Role.Admin)
     _clear_institutions()
