@@ -35,6 +35,7 @@ dependencies = [
     "pymongo",
     "google-auth",
     "python-dotenv>=1.2.2",
+    "packaging>=26.0",
 ]
 [dependency-groups]
     dev = [
