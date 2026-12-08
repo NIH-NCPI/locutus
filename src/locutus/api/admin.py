@@ -171,6 +171,18 @@ class AdminInstitutionAllowlist(Resource):
         for email in emails:
             if email not in institution.allowed_emails:
                 institution.allowed_emails.append(email)
+
+            # The mirror of delete() below: someone who already has an
+            # account only gets institutions assigned at first login, so
+            # without this, adding them here would do nothing until an
+            # admin edited their user record by hand.
+            user = User.find_by_email(email)
+            if user is not None:
+                assert user.id is not None
+                if id not in user.institution_ids:
+                    user.institution_ids.append(id)
+                    user.save()
+                institution.add_member(user.id)
         institution.save()
 
         return (

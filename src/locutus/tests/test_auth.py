@@ -115,6 +115,47 @@ def test_registered_visibility_gives_any_authenticated_user_viewer():
     assert get_permission(resource, _user()) == "viewer"
 
 
+def test_registered_visibility_honors_institution_editor_grant():
+    """The 403 a same-institution colleague hit voting on a new study:
+    every new resource grants its creator's institutions "editor", and that
+    grant has to count at the default (Registered) visibility too."""
+    resource = _resource(
+        owner_id="someone-else",
+        visibility=Visibility.Registered,
+        institutions={"vumc": "editor"},
+    )
+    assert get_permission(resource, _user(institution_ids=["vumc"])) == "editor"
+
+
+def test_registered_visibility_institution_grant_needs_overlap():
+    resource = _resource(
+        owner_id="someone-else",
+        visibility=Visibility.Registered,
+        institutions={"vumc": "editor"},
+    )
+    assert get_permission(resource, _user(institution_ids=["chop"])) == "viewer"
+
+
+def test_registered_visibility_any_matching_institution_grants_editor():
+    """Users in several institutions get the strongest grant among them."""
+    resource = _resource(
+        owner_id="someone-else",
+        visibility=Visibility.Registered,
+        institutions={"vumc": "viewer", "chop": "editor"},
+    )
+    user = _user(institution_ids=["vumc", "chop"])
+    assert get_permission(resource, user) == "editor"
+
+
+def test_registered_visibility_honors_user_editor_grant():
+    resource = _resource(
+        owner_id="someone-else",
+        visibility=Visibility.Registered,
+        users={"u1": "editor"},
+    )
+    assert get_permission(resource, _user(user_id="u1")) == "editor"
+
+
 def test_public_visibility_currently_behaves_like_registered():
     """Public isn't enforced yet (W3) -- every caller already authenticated
     to reach get_permission at all, so it's viewer, same as Registered."""

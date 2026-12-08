@@ -183,6 +183,9 @@ Adds one or more emails. Body: `{"emails": [str]}` (or `{"email": str}` for
 a single one). Adding an already-present email is a no-op. `400` if any
 entry isn't a plausible email address -- same check and same
 reject-the-whole-batch behavior as institution creation above.
+If an email already has an account, that account joins this institution
+immediately (its `institutionIds` and the institution's `memberIds` are
+updated); otherwise it joins on first login.
 
 ### https://[APPURL]/api/admin/institutions/[id]/allowlist/[email]
 #### DELETE

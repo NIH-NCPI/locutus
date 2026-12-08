@@ -125,6 +125,21 @@ def _resolve_identity() -> tuple[CurrentUser | None, bool]:
     return _resolve_via_session(), False
 
 
+def _granted_role(access: dict, current_user: CurrentUser) -> str | None:
+    """The strongest role current_user holds through access.institutions
+    or access.users, or None if neither grants anything."""
+    institutions = access.get("institutions") or {}
+    users = access.get("users") or {}
+    roles = [
+        institutions[i] for i in current_user["institutionIds"] if i in institutions
+    ]
+    if current_user["user_id"] in users:
+        roles.append(users[current_user["user_id"]])
+    if "editor" in roles:
+        return "editor"
+    return roles[0] if roles else None
+
+
 def get_permission(resource: dict, current_user: CurrentUser) -> str | None:
     """Returns "editor", "viewer", or None, per the M5 access matrix.
 
@@ -156,6 +171,16 @@ def get_permission(resource: dict, current_user: CurrentUser) -> str | None:
         return users.get(current_user["user_id"])
 
     if visibility in (Visibility.Registered, Visibility.Public):
+        # Visibility only decides who can *see* a resource by default; an
+        # explicit grant still decides who can edit it. Every new resource
+        # grants its creator's institutions "editor"
+        # (new_resource_access_fields), so this is what lets colleagues at
+        # the same institution edit each other's studies. Without it, those
+        # grants did nothing at the default visibility and only the owner
+        # could edit.
+        granted = _granted_role(access, current_user)
+        if granted is not None:
+            return granted
         # A resource that predates ownership (M4) has no real owner and no
         # institution has ever been granted access to it -- there's no way
         # to know who it "belongs" to, so any real institution member gets
