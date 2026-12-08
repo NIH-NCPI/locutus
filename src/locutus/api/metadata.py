@@ -1,6 +1,7 @@
 import os
 
 from flask_restful import Resource
+from packaging.version import Version as packaging_version
 
 from locutus._version import __version__
 
@@ -12,4 +13,6 @@ class Version(Resource):
 
         version = os.getenv("VERSION") or __version__
 
-        return {"version": version}
+        v = packaging_version(version)
+
+        return {"version": v.public}

@@ -2,9 +2,6 @@
 requires = ["setuptools>=61.0", "setuptools_scm"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools-git-versioning]
-enabled = true
-
 
 [project]
 name = "locutus"
@@ -35,6 +32,7 @@ dependencies = [
     "pymongo",
     "google-auth",
     "python-dotenv>=1.2.2",
+    "packaging>=26.0",
 ]
 [dependency-groups]
     dev = [
