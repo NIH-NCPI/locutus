@@ -2,9 +2,6 @@
 requires = ["setuptools>=61.0", "setuptools_scm"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools-git-versioning]
-enabled = true
-
 
 [project]
 name = "locutus"
